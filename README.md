@@ -32,8 +32,10 @@ node src/cli.js serve --port 8170
 
 ## Why it matters
 
-For a small team or solo maintainer, SecretGraph is the difference between:
+## Contributing
+See CONTRIBUTING.md.
 
+For a small team or solo maintainer, SecretGraph is the difference between:
 - "we think we have secrets in config" and
 - "here is the exact file and line for each secret, who uses it, and what breaks if we rotate it"
 
@@ -49,6 +51,13 @@ Especially useful for:
 - `docs/ARCHITECTURE.md` — pipeline, extractors, graph, blast score
 - `docs/BENCHMARKS.md` — measured numbers and method
 - `docs/PRIOR_ART.md` — sources and where the gap is
+
+## Badges
+
+![tests](https://img.shields.io/badge/tests-17%20passing-brightgreen)
+![runtime deps](https://img.shields.io/badge/runtime%20deps-0-blue)
+![network](https://img.shields.io/badge/network-offline-lightgrey)
+![license](https://img.shields.io/badge/license-MIT-green)
 
 ## License
 
