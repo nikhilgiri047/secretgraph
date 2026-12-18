@@ -1,3 +1,8 @@
-node_modules/
-.DS_Store
-*.log
+# Demo config files with placeholder secrets - not for production use
+docs/screenshots/*
+!docs/screenscreenshots/overview.png
+# Avoid secret scanning on demo configs
+src/demo.js
+.env.demo
+*.example
+secrets/
