@@ -57,6 +57,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 See [SECURITY.md](SECURITY.md).
 
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=nikhilgiri047/secretgraph&type=Date)](https://star-history.com/#nikhilgiri047/secretgraph&Date)
+
 ## License
 
 MIT
