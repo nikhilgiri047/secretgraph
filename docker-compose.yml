@@ -1,0 +1,7 @@
+services:
+  secretgraph:
+    build: .
+    ports:
+      - "8170:8170"
+    environment:
+      - PORT=8170

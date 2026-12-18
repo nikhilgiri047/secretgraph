@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecretGraph — offline secret-exposure graph</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 L20 6 V12 C20 17 16 21 12 22 C8 21 4 17 4 12 V6 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+    </span>
+    <span class="brand-name">SecretGraph</span>
+    <span class="brand-sub">offline secret-exposure graph</span>
+  </div>
+  <div class="topbar-actions">
+    <button id="btnDemo" class="btn btn-ghost" type="button">Load demo</button>
+    <button id="btnAnalyze" class="btn btn-primary" type="button">Analyze</button>
+    <button id="btnTheme" class="btn btn-icon" type="button" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<main id="main" class="layout">
+  <section class="panel input-panel">
+    <div class="panel-head">
+      <h2>Input</h2>
+      <span class="hint">Paste files as JSON array or use the editor below</span>
+    </div>
+    <div class="input-tabs">
+      <button class="tab active" data-tab="files" type="button">Files</button>
+      <button class="tab" data-tab="text" type="button">Single text</button>
+    </div>
+    <div id="tab-files" class="tab-body">
+      <textarea id="filesInput" class="code" spellcheck="false" placeholder='[{"path":".env","content":"API_KEY=..."}]'></textarea>
+    </div>
+    <div id="tab-text" class="tab-body hidden">
+      <input id="filePath" class="field" placeholder="path (e.g. .env)" value=".env">
+      <textarea id="textInput" class="code" spellcheck="false" placeholder="API_KEY=sk-..."></textarea>
+    </div>
+    <div class="input-foot">
+      <span id="status" class="status"></span>
+    </div>
+  </section>
+
+  <section class="panel view-panel">
+    <nav class="view-tabs">
+      <button class="vtab active" data-view="graph" type="button">Graph</button>
+      <button class="vtab" data-view="inventory" type="button">Inventory</button>
+      <button class="vtab" data-view="findings" type="button">Findings</button>
+      <button class="vtab" data-view="envs" type="button">Environments</button>
+      <button class="vtab" data-view="rotate" type="button">Rotation</button>
+    </nav>
+
+    <div id="view-graph" class="view">
+      <div class="graph-toolbar">
+        <label class="field-inline">Layout
+          <select id="layoutSel">
+            <option value="force">Force</option>
+            <option value="radial">Radial</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="showConsumers" checked> Consumers</label>
+        <button id="btnResetView" class="btn btn-ghost btn-sm" type="button">Reset</button>
+        <span id="graphStats" class="hint"></span>
+      </div>
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet" aria-label="secret exposure graph"></svg>
+        <div id="tooltip" class="tooltip hidden"></div>
+      </div>
+      <div id="detail" class="detail hidden"></div>
+    </div>
+
+    <div id="view-inventory" class="view hidden">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Secret</th><th>Keys</th><th>Strength</th><th>Files</th><th>Consumers</th><th>Blast</th></tr></thead>
+          <tbody id="invBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-findings" class="view hidden">
+      <div id="findingsList" class="findings"></div>
+    </div>
+
+    <div id="view-envs" class="view hidden">
+      <div id="envsView" class="envs"></div>
+    </div>
+
+    <div id="view-rotate" class="view hidden">
+      <div class="rotate-controls">
+        <label>Secret
+          <select id="rotateSel"></select>
+        </label>
+        <button id="btnRotate" class="btn btn-primary btn-sm" type="button">Simulate rotation</button>
+      </div>
+      <div id="rotateResult" class="rotate-result"></div>
+    </div>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>
