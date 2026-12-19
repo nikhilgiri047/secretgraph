@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecretGraph - Secret Exposure Graph</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .exposure-node { cursor: pointer; }
+  </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+  <nav class="bg-slate-800 border-b border-slate-700 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold bg-gradient-to-r from-red-400 to-orange-500 bg-clip-text text-transparent">SecretGraph</h1>
+        <p class="text-slate-400 text-sm">Exposure Graph & Blast Radius</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select class="text-sm bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded">Format</select>
+      </div>
+    </div>
+  </nav>
+
+  <main class="p-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Exposure Graph -->
+        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+          <h3 class="text-lg font-bold text-red-400 mb-4">Exposure Graph</h3>
+          <div id="exposureChart" class="h-64 bg-slate-700 rounded-lg overflow-hidden"></div>
+          <p class="text-xs text-slate-500 mt-2">Click nodes for details</p>
+        </div>
+
+        <!-- Blast Radius -->
+        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+          <h3 class="text-lg font-bold text-red-400 mb-4">Blast Radius</h3>
+          <div class="health-bar">
+            <div class="bg-red-500" style="width: 72%"></div>
+          </div>
+          <span class="text-xs text-red-400 block mt-1">72% exposed</span>
+          <p class="text-xs text-slate-500 mt-1">Critical exposure detected</p>
+        </div>
+
+        <!-- Format Invariants -->
+        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+          <h3 class="text-lg font-bold text-red-400 mb-4">Format Invariants</h3>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="bg-slate-700 rounded p-2"><span class="text-slate-400">AWS Key</span><span class="text-red-400">Pattern</span></div>
+            <div class="bg-slate-700 rounded p-2"><span class="text-slate-400">API Token</span><span class="text-red-400">Pattern</span></div>
+            <div class="bg-slate-700 rounded p-2"><span class="text-slate-400">JWT</span><span class="text-red-400">Pattern</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6">
+        <!-- Exposure Paths -->
+        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+          <h3 class="text-lg font-bold text-red-400 mb-4">Exposure Paths</h3>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 p-2 bg-slate-700/50 rounded-lg">
+              <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+              <span class="text-sm text-slate-300">Git commit history</span>
+            </div>
+            <div class="flex items-center gap-2 p-2 bg-slate-700/50 rounded-lg">
+              <span class="w-3 h-3 bg-yellow-500 rounded-full"></span>
+              <span class="text-sm text-slate-300">Log file entry</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Remediation -->
+        <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+          <h3 class="text-lg font-bold text-red-400 mb-4">Remediation</h3>
+          <ul class="list-disc list-inside text-slate-400 space-y-1">
+            <li>Rotate exposed credentials immediately</li>
+            <li>Remove from git history</li>
+            <li>Update .env files</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-slate-100 text-xs text-slate-500 py-4 px-6 border-t border-slate-200">
+    <div class="max-w-7xl mx-auto">
+      <p>SecretGraph v1.0.0 · Exposure analysis · <a href="#" class="text-red-400 hover:underline">View report</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // Exposure graph
+    const nodes = [
+      { id: 'secret', label: 'Secret', group: 1 },
+      { id: 'git', label: 'Git History', group: 2 },
+      { id: 'env', label: 'Env File', group: 2 },
+      { id: 'log', label: 'Log Entry', group: 2 }
+    ];
+    const links = [
+      { source: 'secret', target: 'git', value: 5 },
+      { source: 'secret', target: 'env', value: 3 },
+      { source: 'secret', target: 'log', value: 2 }
+    ];
+    const width = 400, height = 300;
+    const svg = d3.select('#exposureChart').append('svg').attr('width', width).attr('height', height);
+    const simulation = d3.forceSimulation(nodes).force('link', d3.forceLink(links).id(d => d.id)).force('charge', d3.forceManyBody()).force('center', [width / 2, height / 2]);
+    const link = svg.selectAll('line').data(links).enter().append('line').attr('stroke', '#4a5568').attr('stroke-width', d => Math.sqrt(d.value));
+    const node = svg.selectAll('circle').data(nodes).enter().append('circle').attr('r', 12).attr('fill', d => d.group === 1 ? '#ef4444' : '#a0aec0').call(simulation).attr('cursor', 'pointer');
+    simulation.nodes(nodes).on('tick', () => link.attr('x1', d => d.source.x).attr('y1', d => d.source.y).attr('x2', d => d.target.x).attr('y2', d => d.target.y)).node.attr('cx', d => d.x).attr('cy', d => d.y);
+  </script>
+</body>
+</html>
